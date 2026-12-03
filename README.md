@@ -33,6 +33,7 @@ docker compose up -d
 # 2. 테스트 (Testcontainers가 테스트용 DB를 따로 띄움)
 ./gradlew test
 
-# 3. 애플리케이션 실행
+# 3. 애플리케이션 실행 (JWT 서명 키는 환경변수로만 주입)
+export JWT_SECRET=$(openssl rand -base64 32)
 ./gradlew bootRun
 ```
