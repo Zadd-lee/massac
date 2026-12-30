@@ -1,4 +1,4 @@
-package com.mink.massac.user;
+package com.mink.massac.user.entity;
 
 import com.mink.massac.global.constant.Status;
 import com.mink.massac.global.entity.BaseEntity;

@@ -2,6 +2,7 @@ package com.mink.massac.user;
 
 import com.mink.massac.global.constant.Status;
 import com.mink.massac.support.TestcontainersConfiguration;
+import com.mink.massac.user.entity.User;
 import com.mink.massac.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

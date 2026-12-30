@@ -2,7 +2,7 @@ package com.mink.massac.user.service;
 
 import com.mink.massac.global.constant.Status;
 import com.mink.massac.global.exception.CustomException;
-import com.mink.massac.user.User;
+import com.mink.massac.user.entity.User;
 import com.mink.massac.user.dto.UserCreateRequest;
 import com.mink.massac.user.dto.UserResponse;
 import com.mink.massac.user.dto.UserUpdateRequest;

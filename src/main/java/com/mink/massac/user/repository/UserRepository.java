@@ -1,7 +1,7 @@
 package com.mink.massac.user.repository;
 
 import com.mink.massac.global.constant.Status;
-import com.mink.massac.user.User;
+import com.mink.massac.user.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
