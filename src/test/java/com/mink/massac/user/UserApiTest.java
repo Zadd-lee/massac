@@ -1,5 +1,6 @@
 package com.mink.massac.user;
 
+import com.mink.massac.global.constant.Status;
 import com.mink.massac.support.TestcontainersConfiguration;
 import com.mink.massac.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +19,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.anonymous;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -67,12 +69,16 @@ class UserApiTest {
     }
 
     @Test
-    @DisplayName("이미 있는 이메일로 등록하면 409.")
+    @DisplayName("이미 있는 이메일로 등록하면 409. 삭제된 사용자의 이메일도 마찬가지다")
     void createDuplicateEmail() throws Exception {
-        save("홍길동", "hong@example.com");
+        User user = save("홍길동", "hong@example.com");
         mockMvc.perform(json(post("/api/users"), "김철수", "010-1111-1111", "hong@example.com"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("U002"));
+
+        mockMvc.perform(delete("/api/users/{id}", user.getId()).with(csrf())).andExpect(status().isNoContent());
+        mockMvc.perform(json(post("/api/users"), "김철수", "010-1111-1111", "hong@example.com"))
+                .andExpect(status().isConflict());
     }
 
     @Test
@@ -101,6 +107,23 @@ class UserApiTest {
 
         mockMvc.perform(json(put("/api/users/{id}", user.getId()), "홍길순", "010-2222-2222", "kim@example.com"))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("삭제하면 행은 DELETED로 남고, 조회와 목록에서는 사라진다")
+    void softDelete() throws Exception {
+        User deleted = save("홍길동", "hong@example.com");
+        save("김철수", "kim@example.com");
+
+        mockMvc.perform(delete("/api/users/{id}", deleted.getId()).with(csrf())).andExpect(status().isNoContent());
+
+        assertThat(userRepository.findById(deleted.getId()).orElseThrow().getStatus()).isEqualTo(Status.DELETED);
+        mockMvc.perform(get("/api/users/{id}", deleted.getId())).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/users"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].name").value("김철수"));
+        mockMvc.perform(delete("/api/users/{id}", deleted.getId()).with(csrf())).andExpect(status().isNotFound());
     }
 
     @Test

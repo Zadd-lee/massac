@@ -47,12 +47,18 @@ public class UserService {
         return UserResponse.from(user);
     }
 
+    @Transactional
+    public void delete(Long id) {
+        findUser(id).delete();
+    }
+
     /** 삭제된 사용자는 없는 사용자로 본다. */
     private User findUser(Long id) {
         return userRepository.findByIdAndStatusNot(id, Status.DELETED)
                 .orElseThrow(() -> new CustomException(UserErrorCode.USER_NOT_FOUND));
     }
 
+    /** 삭제된 사용자의 이메일도 다시 쓸 수 없다 (users.email 유니크 제약과 같은 기준). */
     private void validateEmailNotUsed(String email) {
         if (userRepository.existsByEmail(email)) {
             throw new CustomException(UserErrorCode.DUPLICATE_EMAIL);

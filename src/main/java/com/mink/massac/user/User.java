@@ -38,4 +38,9 @@ public class User extends BaseEntity {
         this.phone = phone;
         this.email = email;
     }
+
+    /** 소프트 삭제. 행은 남기고 상태만 바꾼다. */
+    public void delete() {
+        this.status = Status.DELETED;
+    }
 }
