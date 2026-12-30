@@ -20,6 +20,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -84,6 +85,22 @@ class UserApiTest {
         mockMvc.perform(get("/api/users/{id}", user.getId() + 1))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("U001"));
+    }
+
+    @Test
+    @DisplayName("수정하면 값이 바뀐다. 이메일을 그대로 두어도 되고, 남의 이메일이면 409")
+    void update() throws Exception {
+        User user = save("홍길동", "hong@example.com");
+        save("김철수", "kim@example.com");
+
+        mockMvc.perform(json(put("/api/users/{id}", user.getId()), "홍길순", "010-2222-2222", "hong@example.com"))
+                .andExpect(status().isOk());
+        User updated = userRepository.findById(user.getId()).orElseThrow();
+        assertThat(updated.getName()).isEqualTo("홍길순");
+        assertThat(updated.getPhone()).isEqualTo("010-2222-2222");
+
+        mockMvc.perform(json(put("/api/users/{id}", user.getId()), "홍길순", "010-2222-2222", "kim@example.com"))
+                .andExpect(status().isConflict());
     }
 
     @Test

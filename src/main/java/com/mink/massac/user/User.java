@@ -32,4 +32,10 @@ public class User extends BaseEntity {
     public static User create(String name, String phone, String email) {
         return new User(null, name, phone, email, Status.USE);
     }
+
+    public void update(String name, String phone, String email) {
+        this.name = name;
+        this.phone = phone;
+        this.email = email;
+    }
 }

@@ -5,6 +5,7 @@ import com.mink.massac.global.exception.CustomException;
 import com.mink.massac.user.User;
 import com.mink.massac.user.dto.UserCreateRequest;
 import com.mink.massac.user.dto.UserResponse;
+import com.mink.massac.user.dto.UserUpdateRequest;
 import com.mink.massac.user.exception.UserErrorCode;
 import com.mink.massac.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,17 @@ public class UserService {
 
     public Page<UserResponse> getAll(Pageable pageable) {
         return userRepository.findAllByStatusNot(Status.DELETED, pageable).map(UserResponse::from);
+    }
+
+    @Transactional
+    public UserResponse update(Long id, UserUpdateRequest request) {
+        User user = findUser(id);
+        // 대소문자만 바꾸는 수정은 본인 이메일이므로 중복으로 보지 않는다 (MySQL은 대소문자를 구분하지 않는다)
+        if (!user.getEmail().equalsIgnoreCase(request.email())) {
+            validateEmailNotUsed(request.email());
+        }
+        user.update(request.name(), request.phone(), request.email());
+        return UserResponse.from(user);
     }
 
     /** 삭제된 사용자는 없는 사용자로 본다. */
