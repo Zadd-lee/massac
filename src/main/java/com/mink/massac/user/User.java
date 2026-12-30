@@ -8,23 +8,28 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
+@Table(name = "users")
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
 public class User extends BaseEntity {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
     private String name;
     @Column(nullable = false)
     private String phone;
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String email;
     
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Status status;
 
-
+    /** 새 사용자. id는 DB가 정하고, 상태는 항상 USE로 시작한다. */
+    public static User create(String name, String phone, String email) {
+        return new User(null, name, phone, email, Status.USE);
+    }
 }
