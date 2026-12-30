@@ -16,7 +16,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.anonymous;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -70,6 +72,24 @@ class UserApiTest {
         mockMvc.perform(json(post("/api/users"), "김철수", "010-1111-1111", "hong@example.com"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("U002"));
+    }
+
+    @Test
+    @DisplayName("한 명을 조회한다. 없으면 404")
+    void getOne() throws Exception {
+        User user = save("홍길동", "hong@example.com");
+        mockMvc.perform(get("/api/users/{id}", user.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("hong@example.com"));
+        mockMvc.perform(get("/api/users/{id}", user.getId() + 1))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("U001"));
+    }
+
+    @Test
+    @DisplayName("로그인하지 않으면 401")
+    void withoutLogin() throws Exception {
+        mockMvc.perform(get("/api/users").with(anonymous())).andExpect(status().isUnauthorized());
     }
 
     private User save(String name, String email) {
